@@ -1,0 +1,123 @@
+{% extends 'base/base.html' %}
+
+{% block body %}
+
+<div class="container mt-5">
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white text-center">
+            <h4 class="mb-0">Application List</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Job</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Resume</th>
+
+                            {% if request.user.user_type == "Recruiter" %}
+                                <th>Action</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for i in Apply %}
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <strong>{{ i.job.title }}</strong>
+                            </td>
+
+                            <td>{{ i.job.category }}</td>
+
+                            <td>
+                                {% if i.status == "Pending" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif i.status == "Shortlisted" %}
+                                    <span class="badge bg-success">
+                                        Shortlisted
+                                    </span>
+
+                                {% elif i.status == "Rejected" %}
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ i.status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if i.applicant.resume %}
+                                    <a href="{{ i.applicant.resume.url }}"
+                                       target="_blank"
+                                       class="btn btn-outline-success btn-sm">
+                                        Resume
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">
+                                        No Resume
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            {% if request.user.user_type == "Recruiter" %}
+                            <td>
+
+                                <a href="{% url 'shortListPage' i.id %}"
+                                   class="btn btn-success btn-sm">
+                                    Shortlist
+                                </a>
+
+                                <a href="{% url 'rejectPage' i.id %}"
+                                   class="btn btn-outline-danger btn-sm">
+                                    Reject
+                                </a>
+
+                            </td>
+                            {% endif %}
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No Applications Found
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock body %}
